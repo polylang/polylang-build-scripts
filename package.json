@@ -1,6 +1,6 @@
 {
   "name": "@wpsyntex/polylang-build-scripts",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "description": "Contains the scripts needed to build Polylang",
   "repository": {
     "type": "git",
@@ -22,7 +22,7 @@
   "peerDependencies": {
     "clean-webpack-plugin": "^4.0.0",
     "css-minimizer-webpack-plugin": "^8.0.0",
-    "glob": "^11.0.0 || ^13.0.0",
+    "glob": "^11.0.0 || ^13.0.0 || ^15.0.0",
     "mini-css-extract-plugin": "^2.10.0",
     "sass-loader": "^16.0.0 || ^17.0.0",
     "terser-webpack-plugin": "^5.3.0",
