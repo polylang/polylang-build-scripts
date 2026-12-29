@@ -3,6 +3,7 @@
  */
 const fs = require( 'fs' );
 const path = require( 'path' );
+const vm = require( 'vm' );
 const webpack = require( 'webpack' );
 
 /**
@@ -223,4 +224,67 @@ describe( 'getVanillaConfig bundled integration', () => {
 			fs.rmSync( jsOutputDirectory, { recursive: true, force: true } );
 		}
 	} );
+
+	it.each( [ 'per-file', 'bundled' ] )(
+		'should build %s JS outputs that can be loaded on the same page',
+		async ( strategy ) => {
+			const jsOutputDirectory = path.join(
+				fixturesDirectory,
+				`build-js-same-page-${ strategy }`
+			);
+
+			fs.rmSync( jsOutputDirectory, { recursive: true, force: true } );
+			fs.mkdirSync( jsOutputDirectory, { recursive: true } );
+
+			const configs = getVanillaConfig( {
+				workingDirectory: fixturesDirectory,
+				jsPatterns: [ 'js/src/entry-a.js', 'js/src/entry-b.js' ],
+				cssPatterns: [],
+				jsBuildDirectory: jsOutputDirectory,
+				cssBuildDirectory: jsOutputDirectory,
+				isProduction: false,
+				strategy,
+			} );
+
+			try {
+				for ( const config of configs ) {
+					// Webpack only emits `__webpack_exports__` here in development mode.
+					await runWebpack( {
+						context: fixturesDirectory,
+						...config,
+						mode: 'development',
+					} );
+				}
+
+				for ( const suffix of [ '.js', '.min.js' ] ) {
+					// Scripts of a page share the same global scope.
+					const page = vm.createContext( { window: {} } );
+
+					for ( const entry of [ 'entry-a', 'entry-b' ] ) {
+						vm.runInContext(
+							fs.readFileSync(
+								path.join(
+									jsOutputDirectory,
+									`${ entry }${ suffix }`
+								),
+								'utf8'
+							),
+							page
+						);
+					}
+
+					expect( page.window ).toEqual( {
+						pllSharedUtil: true,
+						pllEntryA: true,
+						pllEntryB: true,
+					} );
+				}
+			} finally {
+				fs.rmSync( jsOutputDirectory, {
+					recursive: true,
+					force: true,
+				} );
+			}
+		}
+	);
 } );

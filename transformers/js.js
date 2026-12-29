@@ -31,7 +31,7 @@ function transformJsEntry( destination, minimize = false ) {
 				minimize ? '.min' : ''
 			}.js`,
 			path: destination,
-			iife: false, // Avoid Webpack to wrap files into a IIFE which is not needed for this kind of javascript files.
+			iife: true, // Keep Webpack internals out of the global scope, several of these files can be loaded on the same page.
 		};
 		const config = {
 			entry,
@@ -73,7 +73,7 @@ function createBundledJsConfig(
 		output: {
 			filename: minimize ? '[name].min.js' : '[name].js',
 			path: destination,
-			iife: false,
+			iife: true, // See transformJsEntry().
 		},
 		optimization: {
 			minimize,
